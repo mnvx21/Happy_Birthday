@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galaxia de amor</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  //fonts.cdnfonts.com/css/galaxia" rel="stylesheet">
+  <style>
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #16001f 0%, #07000d 50%, #010102 100%);
+      font-family: 'Galaxia', 'Segoe UI', sans-serif;
+    }
+
+    canvas { display: block; }
+
+    .ui {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      backdrop-filter: blur(10px);
+      padding: 10px 14px;
+      border-radius: 18px;
+      color: white;
+      box-shadow: 0 0 24px rgba(255, 105, 180, 0.16);
+    }
+
+    .ui button, .ui label {
+      background: linear-gradient(135deg, #ff5fb7, #b76bff);
+      border: none;
+      color: white;
+      padding: 10px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 14px;
+      text-align: center;
+      box-shadow: 0 0 14px rgba(255, 95, 183, 0.25);
+    }
+
+    .ui input { display: none; }
+
+    .center-card {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .card {
+      pointer-events: auto;
+      width: min(88vw, 760px);
+      padding: 28px 24px;
+      text-align: center;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 0 40px rgba(255, 105, 180, 0.18);
+      color: white;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .tag {
+      font-size: 18px;
+      color: #ffd8f0;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(36px, 7vw, 84px);
+      line-height: 1;
+      text-shadow: 0 0 18px rgba(255, 105, 180, 0.55);
+    }
+
+    .message {
+      margin-top: 18px;
+      font-size: clamp(16px, 2.8vw, 24px);
+      line-height: 1.7;
+      color: #f6e7ff;
+      white-space: pre-line;
+    }
+
+    .enter {
+      margin-top: 22px;
+      display: inline-block;
+      padding: 14px 28px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff5fb7, #b76bff);
+      color: white;
+      font-size: 18px;
+      box-shadow: 0 0 20px rgba(255, 95, 183, 0.3);
+      transition: transform 0.2s ease;
+      cursor: pointer;
+      border: none;
+    }
+
+    .enter:hover { transform: scale(1.05); }
+
+    .hint {
+      margin-top: 14px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.7);
+    }
+
+    .hidden {
+      opacity: 0;
+      transform: scale(0.97);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="ui">
+    <button id="playBtn">▶ Música</button>
+    <abel for="audioFile">Elegir canción</label>
+    <input type="file" id="audioFile" accept="audio/*" />
+    <audio id="audio" preload="none"></audio>
+  </div>
+
+  <div class="center-card">
+    <div class="card" id="card">
+      <div class="tag">𝕾𝖔𝖑𝖔 𝖕𝖆𝖗𝖆 𝖙𝖎</div>
+      <h1>𝔾𝕒𝕝𝕒𝕩𝕚𝕒 𝕕𝕖 𝔸𝕞𝕠𝕣</h1>
+      <div class="message">
+ℌ𝔬𝔶 𝔮𝔲𝔦𝔢𝔯𝔬 𝔠𝔢𝔩𝔢𝔟𝔯𝔞𝔯 𝔱𝔲 𝔡í𝔞 𝔥𝔢𝔯𝔪𝔞𝔫𝔦𝔱𝔞
+𝔜 𝔡𝔢𝔰𝔢𝔞𝔯𝔱𝔢 𝔲𝔫 𝔲𝔫𝔦𝔳𝔢𝔯𝔰𝔬 𝔩𝔩𝔢𝔫𝔬 𝔡𝔢 𝔠𝔬𝔩𝔬𝔯𝔢𝔰 𝔥𝔢𝔯𝔪𝔬𝔰𝔬𝔰.
+
+𝔈𝔯𝔢𝔰 𝔪𝔦 𝔢𝔰𝔱𝔯𝔢𝔩𝔩𝔞 𝔣𝔞𝔳𝔬𝔯𝔦𝔱𝔞.
+ℭ𝔞𝔡𝔞 𝔩𝔲𝔷 𝔡𝔢𝔩 𝔠𝔦𝔢𝔩𝔬 𝔪𝔢 𝔯𝔢𝔠𝔲𝔢𝔯𝔡𝔞 𝔞 𝔱𝔦.
+𝔈𝔯𝔢𝔰 𝔢𝔩 𝔢𝔫𝔤𝔯𝔞𝔫𝔞𝔧𝔢 𝔮𝔲𝔢 𝔥𝔞𝔠𝔢 𝔣𝔲𝔫𝔠𝔦𝔬𝔫𝔞𝔯 𝔪𝔦 𝔰𝔦𝔰𝔱𝔢𝔪𝔞.
+      </div>
+      <button class="enter" id="enterBtn">𝕿𝖔𝖈𝖆 𝖕𝖆𝖗𝖆 𝖊𝖓𝖙𝖗𝖆𝖗</button>
+      <div class="hint">ᴀʀʀᴀꜱᴛʀᴀ ᴘᴀʀᴀ ᴍɪʀᴀʀ, ᴜꜱᴀ ʟᴀ ʀᴜᴇᴅᴀ ᴘᴀʀᴀ ᴀᴄᴇʀᴄᴀʀᴛᴇ ʏ ᴏʙꜱᴇʀᴠᴀ ᴇʟ ᴄᴇɴᴛʀᴏ ᴅᴇ ʟᴀ ɢᴀʟᴀxɪᴀ.</div>
+    </div>
+  </div>
+
+  <script>
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x07000d, 0.004);
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1200);
+    camera.position.set(0, 15, 78);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    document.body.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.035;
+    controls.minDistance = 22;
+    controls.maxDistance = 140;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.22;
+
+    scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+    const light = new THREE.PointLight(0xff66cc, 6, 400);
+    light.position.set(0, 0, 25);
+    scene.add(light);
+
+    function createSoftTexture() {
+      const c = document.createElement("canvas");
+      c.width = 128;
+      c.height = 128;
+      const ctx = c.getContext("2d");
+      const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+      g.addColorStop(0, "rgba(255,255,255,1)");
+      g.addColorStop(0.18, "rgba(255,255,255,0.95)");
+      g.addColorStop(0.42, "rgba(255,190,235,0.5)");
+      g.addColorStop(0.7, "rgba(255,120,210,0.15)");
+      g.addColorStop(1, "rgba(255,120,210,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+      return new THREE.CanvasTexture(c);
+    }
+
+    const starTex = createSoftTexture();
+    const galaxy = new THREE.Group();
+    scene.add(galaxy);
+
+    const arms = 4;
+    const starsPerArm = 4200;
+    const positions = [];
+    const colors = [];
+    const data = [];
+
+    const coreColor = new THREE.Color(0xffffff);
+    const midColor = new THREE.Color(0xffb2e7);
+    const outerColor = new THREE.Color(0x8a6dff);
+
+    for (let arm = 0; arm < arms; arm++) {
+      for (let i = 0; i < starsPerArm; i++) {
+        const progress = i / starsPerArm;
+        const radius = Math.pow(progress, 0.68) * 38;
+        const branch = arm * (Math.PI * 2 / arms);
+        const spin = radius * 0.42;
+        const angle = branch + spin;
+
+        const width = (1 - progress) * 3.4 + 0.18;
+        const spread = Math.pow(Math.random(), 1.9) * width;
+        const side = Math.random() > 0.5 ? 1 : -1;
+
+        const x = Math.cos(angle) * radius + Math.cos(angle + Math.PI / 2) * spread * side;
+        const z = Math.sin(angle) * radius + Math.sin(angle + Math.PI / 2) * spread * side;
+        const y = (Math.random() - 0.5) * (2.5 + (1 - progress) * 2.8);
+
+        positions.push(x, y, z);
+
+        const c = coreColor.clone().lerp(midColor, progress * 0.75).lerp(outerColor, progress * 0.35);
+        colors.push(c.r, c.g, c.b);
+
+        data.push({
+          baseX: x,
+          baseY: y,
+          baseZ: z,
+          radius,
+          angle,
+          amp: 0.03 + Math.random() * 0.06,
+          speed: 0.25 + Math.random() * 0.35,
+          offset: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    for (let i = 0; i < 3200; i++) {
+      const r = Math.pow(Math.random(), 0.6) * 52;
+      const a = Math.random() * Math.PI * 2;
+      const x = Math.cos(a) * r * (0.35 + Math.random() * 0.65);
+      const z = Math.sin(a) * r * (0.35 + Math.random() * 0.65);
+      const y = (Math.random() - 0.5) * 10 * Math.pow(1 - r / 52, 1.4);
+
+      positions.push(x, y, z);
+
+      const c = new THREE.Color(0xffe7fa).lerp(new THREE.Color(0xffffff), Math.random());
+      colors.push(c.r, c.g, c.b);
+
+      data.push({
+        baseX: x,
+        baseY: y,
+        baseZ: z,
+        radius: r,
+        angle: a,
+        amp: 0.015 + Math.random() * 0.03,
+        speed: 0.08 + Math.random() * 0.15,
+        offset: Math.random() * Math.PI * 2
+      });
+    }
+
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    geom.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+
+    const mat = new THREE.PointsMaterial({
+      map: starTex,
+      size: 0.9,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.98,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      sizeAttenuation: true
+    });
+
+    const stars = new THREE.Points(geom, mat);
+    galaxy.add(stars);
+
+    const blackCore = new THREE.Mesh(
+      new THREE.SphereGeometry(3.2, 64, 64),
+      new THREE.MeshBasicMaterial({ color: 0x000000 })
+    );
+    galaxy.add(blackCore);
+
+    const aura = new THREE.Mesh(
+      new THREE.RingGeometry(5.5, 12.5, 128),
+      new THREE.MeshBasicMaterial({
+        color: 0xff79dd,
+        transparent: true,
+        opacity: 0.22,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    aura.rotation.x = Math.PI / 2;
+    galaxy.add(aura);
+
+    const outerAura = new THREE.Mesh(
+      new THREE.RingGeometry(32, 42, 160),
+      new THREE.MeshBasicMaterial({
+        color: 0x9f7bff,
+        transparent: true,
+        opacity: 0.08,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    outerAura.rotation.x = Math.PI / 2;
+    galaxy.add(outerAura);
+
+    const bgGeom = new THREE.BufferGeometry();
+    const bgCount = 8000;
+    const bgPos = new Float32Array(bgCount * 3);
+    for (let i = 0; i < bgCount; i++) {
+      const r = 300 * Math.random() + 100;
+      const t = Math.random() * Math.PI * 2;
+      const p = Math.acos(2 * Math.random() - 1);
+      bgPos[i * 3] = r * Math.sin(p) * Math.cos(t);
+      bgPos[i * 3 + 1] = r * Math.sin(p) * Math.sin(t);
+      bgPos[i * 3 + 2] = r * Math.cos(p);
+    }
+    bgGeom.setAttribute("position", new THREE.BufferAttribute(bgPos, 3));
+    const bgMat = new THREE.PointsMaterial({
+      map: starTex,
+      color: 0xffffff,
+      size: 0.18,
+      transparent: true,
+      opacity: 0.55,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+    const bgStars = new THREE.Points(bgGeom, bgMat);
+    scene.add(bgStars);
+
+    const phraseGroup = new THREE.Group();
+    galaxy.add(phraseGroup);
+
+    const phrases = ["✴.·´¯`·.·★  🎀𝓜𝓲 𝓱𝓮𝓻𝓶𝓪𝓷𝓲𝓽𝓪🎀  ★·.·`¯´·.✴", "🍰🍪🧁🍬🍨 𝓔𝓻𝓮𝓼 𝓵𝓪 𝓶𝓮𝓳𝓸𝓻 🥧🎂🍦🍭🍩", "✌𝓔𝓻𝓮𝓼 𝓮𝓼𝓹𝓮𝓬𝓲𝓪𝓵✌", "✩▅▃▂▁𝐒𝐢𝐞𝐦𝐩𝐫𝐞 𝐭ú▁▂▃▅✩", "💞 𝓣𝓮 𝓺𝓾𝓲𝓮𝓻𝓸 💖", "🌸.·´¯·.·★💙 𝓐𝓶𝓸 𝓽𝓸𝓭𝓸 𝓭𝓮 𝓽𝓲 💙★·.·¯´·.🌸", "🍺🥂🍸 𝓜𝓲 𝓽𝔀𝓲𝓷 🍻🍷🍹", "✨🤍 𝓜𝓲 𝓽𝓸𝓭𝓸 🤍✨", "¸¸♬·¯·♪·¯·🎶¸¸ 𝓔𝓻𝓮𝓼 𝓱𝓮𝓻𝓶𝓸𝓼𝓪¸¸🎶·¯·♪¸♩·¯·♬¸¸",  "🍰🍪🧁🍬🍨 𝓔𝓻𝓮𝓼 𝓵𝓪 𝓶𝓮𝓳𝓸𝓻 🥧🎂🍦🍭🍩", "✌𝓔𝓻𝓮𝓼 𝓮𝓼𝓹𝓮𝓬𝓲𝓪𝓵✌", "✩▅▃▂▁𝐒𝐢𝐞𝐦𝐩𝐫𝐞 𝐭ú▁▂▃▅✩", "💞 𝓣𝓮 𝓺𝓾𝓲𝓮𝓻𝓸 💖", "🌸.·´¯·.·★💙 𝓐𝓶𝓸 𝓽𝓸𝓭𝓸 𝓭𝓮 𝓽𝓲 💙★·.·¯´·.🌸", "🍺🥂🍸 𝓜𝓲 𝓽𝔀𝓲𝓷 🍻🍷🍹", "✨🤍 𝓜𝓲 𝓽𝓸𝓭𝓸 🤍✨", "¸¸♬·¯·♪·¯·🎶¸¸ 𝓔𝓻𝓮𝓼 𝓱𝓮𝓻𝓶𝓸𝓼𝓪¸¸🎶·¯·♪¸♩·¯·♬¸¸"];
+    function makeTextSprite(text) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 128;
+      const ctx = canvas.getContext("2d");
+      ctx.font = "bold 34px Arial";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#ffffff";
+      ctx.shadowColor = "#ff7ad9";
+      ctx.shadowBlur = 22;
+      ctx.fillText(text, 256, 64);
+      const texture = new THREE.CanvasTexture(canvas);
+      const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false });
+      const sprite = new THREE.Sprite(material);
+      sprite.scale.set(18, 4.5, 1);
+      return sprite;
+    }
+
+    for (let i = 0; i < 10; i++) {
+      const sprite = makeTextSprite(phrases[i % phrases.length]);
+      const angle = (i / 10) * Math.PI * 2;
+      const radius = 11 + i * 2.2;
+      sprite.position.set(Math.cos(angle) * radius, (Math.random() - 0.5) * 4.5, Math.sin(angle) * radius);
+      sprite.userData = { angle, radius, speed: 0.12 + Math.random() * 0.08 };
+      phraseGroup.add(sprite);
+    }
+
+    document.getElementById("enterBtn").addEventListener("click", () => {
+      document.getElementById("card").classList.toggle("hidden");
+    });
+
+    const audio = document.getElementById("audio");
+    const playBtn = document.getElementById("playBtn");
+    const audioFile = document.getElementById("audioFile");
+
+    playBtn.addEventListener("click", async () => {
+      try {
+        if (audio.paused) {
+          await audio.play();
+          playBtn.textContent = "⏸ Pausa";
+        } else {
+          audio.pause();
+          playBtn.textContent = "▶ Música";
+        }
+      } catch (e) {
+        alert("Selecciona una canción primero.");
+      }
+    });
+
+    audioFile.addEventListener("change", () => {
+      if (audioFile.files && audioFile.files[0]) {
+        const url = URL.createObjectURL(audioFile.files[0]);
+        audio.src = url;
+        audio.play().then(() => playBtn.textContent = "⏸ Pausa").catch(() => {});
+      }
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = performance.now() * 0.001;
+
+      const pos = geom.attributes.position.array;
+      for (let i = 0; i < data.length; i++) {
+        const d = data[i];
+        const sway = Math.sin(t * d.speed + d.offset) * d.amp;
+        const rot = 0.0007 + d.radius * 0.0000012;
+
+        const x = d.baseX * Math.cos(rot) - d.baseZ * Math.sin(rot) + sway * d.baseX;
+        const z = d.baseX * Math.sin(rot) + d.baseZ * Math.cos(rot) + sway * d.baseZ;
+        const y = d.baseY + Math.sin(t * d.speed * 0.8 + d.offset) * d.amp * 1.4;
+
+        pos[i * 3] = x;
+        pos[i * 3 + 1] = y;
+        pos[i * 3 + 2] = z;
+      }
+      geom.attributes.position.needsUpdate = true;
+
+      galaxy.rotation.y += 0.0006;
+      aura.rotation.z = t * 0.12;
+      outerAura.rotation.z = -t * 0.05;
+      blackCore.scale.setScalar(1 + Math.sin(t * 1.9) * 0.03);
+      bgStars.rotation.y += 0.00008;
+
+      phraseGroup.children.forEach((s, i) => {
+        s.position.y += Math.sin(t * 1.0 + i) * 0.002;
+        s.lookAt(camera.position);
+      });
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
